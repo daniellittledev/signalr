@@ -31,11 +31,11 @@ namespace Microsoft.AspNet.SignalR.StackExchangeRedis
             {
                 if (_disposed)
                 {
-                    _trace.TraceVerbose("Connection closed during connect");
+                    trace.TraceVerbose("Connection closed during connect");
 
                     // Nothing to do here, just clean up the connection we created, since we've been closed mid-connection
                     connection.Dispose();
-                    return;
+                    throw new ObjectDisposedException(nameof(RedisConnection));
                 }
                 else
                 {
@@ -69,26 +69,30 @@ namespace Microsoft.AspNet.SignalR.StackExchangeRedis
                     return;
                 }
 
-                _trace.TraceInformation("Closing key: " + key);
-                if (_redisSubscriber != null)
+                // Closing can happen before a connection was ever made (Redis unreachable) and while Redis is going away,
+                // so don't let it throw: it runs on host shutdown.
+                _trace?.TraceInformation("Closing key: " + key);
+                try
                 {
-                    _redisSubscriber.Unsubscribe(key);
+                    _redisSubscriber?.Unsubscribe(Channel(key));
+                    _connection?.Close(allowCommandsToComplete);
                 }
-
-                if (_connection != null)
+                catch (Exception ex)
                 {
-                    _connection.Close(allowCommandsToComplete);
+                    _trace?.TraceWarning("Error while closing the Redis connection: " + ex.Message);
                 }
-
-                _connection.Dispose();
-                _disposed = true;
+                finally
+                {
+                    _connection?.Dispose();
+                    _disposed = true;
+                }
             }
         }
 
         public async Task SubscribeAsync(string key, Action<int, RedisMessage> onMessage)
         {
             _trace.TraceInformation("Subscribing to key: " + key);
-            var channel = await _redisSubscriber.SubscribeAsync(key);
+            var channel = await _redisSubscriber.SubscribeAsync(Channel(key));
             channel.OnMessage(channelMessage =>
             {
                 var message = RedisMessage.FromBytes(channelMessage.Message, _trace);
@@ -97,6 +101,16 @@ namespace Microsoft.AspNet.SignalR.StackExchangeRedis
                 // Save the last message id in just in case redis shuts down
                 _latestMessageId = message.Id;
             });
+        }
+
+        // SignalR publishes to the event key with PUBLISH (see RedisMessageBus.Send), so the channel is a literal name
+        private static RedisChannel Channel(string key)
+        {
+#if NETCOREAPP
+            return RedisChannel.Literal(key);
+#else
+            return key;
+#endif
         }
 
         public void Dispose()

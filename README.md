@@ -50,12 +50,24 @@ Things to know:
 * Connection tokens are protected with ASP.NET Core Data Protection (`IDataProtectionProvider` from DI). Behind a load balancer, set up a shared key ring (`builder.Services.AddDataProtection().PersistKeysTo...`) as you would for cookies.
 * For cross-domain clients, use ASP.NET Core CORS (`app.UseCors(...)`) before `MapSignalR`.
 * The underlying `HttpContext` is available from a hub with `Context.Request.GetHttpContext()`.
-* Still .NET Framework only: the scale-out backplanes (Redis, StackExchange.Redis, SQL Server, Service Bus), SystemWeb, SelfHost and the Utils/Crank/Stress tools.
+* Still .NET Framework only: the SQL Server, Service Bus and old Booksleeve-based Redis backplanes, SystemWeb, SelfHost and the Utils/Crank/Stress tools.
+
+### Scaling out with Redis
+
+`Microsoft.AspNet.SignalR.StackExchangeRedis` also targets `net10.0`, on StackExchange.Redis 3.x (the .NET Framework build stays on 2.0.513). Setup is the same call as before:
+
+```csharp
+GlobalHost.DependencyResolver.UseStackExchangeRedis(new RedisScaleoutConfiguration("redis:6379", "MyApp"));
+app.MapSignalR();
+```
+
+The messages written to Redis haven't changed, so .NET Framework and .NET 10 servers using the same connection string and event key can share one backplane while you migrate. The Redis integration tests (`test/Microsoft.AspNet.SignalR.StackExchangeRedis.AspNetCore.Tests`) start their own `redis-server` and are skipped when it isn't on the PATH.
 
 See `samples/Microsoft.AspNet.SignalR.AspNetCore.Samples` for a small chat app, and `test/Microsoft.AspNet.SignalR.AspNetCore.Tests` for the .NET 10 tests (including end-to-end wire protocol tests against Kestrel, the .NET client and the jQuery client):
 
 ```
 dotnet test test/Microsoft.AspNet.SignalR.AspNetCore.Tests -p:DisableInternalAspNetCoreSdk=true
+dotnet test test/Microsoft.AspNet.SignalR.StackExchangeRedis.AspNetCore.Tests -p:DisableInternalAspNetCoreSdk=true
 ```
 
 ## Building the source

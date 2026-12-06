@@ -26,6 +26,7 @@
     <NewtonsoftJsonPackageVersion>13.0.3</NewtonsoftJsonPackageVersion>
     <OwinPackageVersion>1.0</OwinPackageVersion>
     <StackExchangeRedisPackageVersion>2.0.513</StackExchangeRedisPackageVersion>
+    <StackExchangeRedisNetCorePackageVersion>3.5.0</StackExchangeRedisNetCorePackageVersion>
     <StackExchangeRedisStrongNamePackageVersion>1.1.608</StackExchangeRedisStrongNamePackageVersion>
     <SystemDiagnosticsPerformanceCounterPackageVersion>10.0.0</SystemDiagnosticsPerformanceCounterPackageVersion>
     <SystemRuntimeInteropServicesRuntimeInformationPackageVersion>4.0.0</SystemRuntimeInteropServicesRuntimeInformationPackageVersion>

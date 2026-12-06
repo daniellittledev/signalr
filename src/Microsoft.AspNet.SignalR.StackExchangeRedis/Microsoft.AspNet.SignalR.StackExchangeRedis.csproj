@@ -7,12 +7,17 @@
     <DefineConstants>$(DefineConstants);SERVER</DefineConstants>
 
     <!-- For the loc stuff to work right now, this needs to do the outer build/inner build phases even though it's only one TFM, so leave this as the plural TargetFrameworks -->
-    <TargetFrameworks>net461</TargetFrameworks>
+    <TargetFrameworks>net461;net10.0</TargetFrameworks>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net10.0'">
     <PackageReference Include="StackExchange.Redis" Version="$(StackExchangeRedisPackageVersion)" />
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.IO.Compression" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <!-- The current StackExchange.Redis major version. The Redis payload format and Lua scripts are unchanged,
+         so .NET Framework and .NET 10 servers can share the same Redis backplane during a migration. -->
+    <PackageReference Include="StackExchange.Redis" Version="$(StackExchangeRedisNetCorePackageVersion)" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Microsoft.AspNet.SignalR.Core\TaskAsyncHelper.cs">

@@ -141,6 +141,12 @@ namespace Microsoft.AspNet.SignalR.StackExchangeRedis
 
                     break;
                 }
+                catch (ObjectDisposedException)
+                {
+                    // The bus was disposed (host shutdown) before Redis could be reached: stop retrying
+                    _trace.TraceInformation("Stopped connecting to Redis, the message bus was disposed.");
+                    break;
+                }
                 catch (Exception ex)
                 {
                     _trace.TraceError("Error connecting to Redis - " + ex.GetBaseException());

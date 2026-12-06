@@ -12,6 +12,14 @@ var builder = WebApplication.CreateBuilder(args);
 // For a web farm, persist and share the key ring, e.g. builder.Services.AddDataProtection().PersistKeysTo...
 var app = builder.Build();
 
+// Web farm: scale out through Redis when configured, e.g. --Redis:ConnectionString=localhost:6379
+// Same call (and same Redis messages) as on .NET Framework, so old and new servers can share the backplane.
+var redis = builder.Configuration["Redis:ConnectionString"];
+if (!string.IsNullOrEmpty(redis))
+{
+    GlobalHost.DependencyResolver.UseStackExchangeRedis(new RedisScaleoutConfiguration(redis, "SignalR.Samples.Chat"));
+}
+
 app.UseDefaultFiles();
 app.UseStaticFiles();
 

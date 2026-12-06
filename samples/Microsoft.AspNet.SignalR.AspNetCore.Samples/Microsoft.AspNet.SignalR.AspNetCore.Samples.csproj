@@ -7,5 +7,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Microsoft.AspNet.SignalR.Core\Microsoft.AspNet.SignalR.Core.csproj" />
+    <ProjectReference Include="..\..\src\Microsoft.AspNet.SignalR.StackExchangeRedis\Microsoft.AspNet.SignalR.StackExchangeRedis.csproj" />
   </ItemGroup>
 </Project>

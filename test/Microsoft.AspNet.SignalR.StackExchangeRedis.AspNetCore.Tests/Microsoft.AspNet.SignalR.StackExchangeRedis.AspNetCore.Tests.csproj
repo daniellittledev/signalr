@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Redis backplane on .NET 10 (StackExchange.Redis 3.x):
+      * the existing RedisMessageBus unit tests (compiled from the same files), and
+      * integration tests running two Kestrel servers that scale out through a real redis-server.
+        They are skipped when redis-server isn't on the PATH.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Same name as the .NET Framework tests so the backplane's InternalsVisibleTo applies -->
+    <AssemblyName>Microsoft.AspNet.SignalR.StackExchangeRedis.Tests</AssemblyName>
+    <RootNamespace>Microsoft.AspNet.SignalR.StackExchangeRedis.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);xUnit1013;xUnit2000;xUnit2002;xUnit2003;xUnit2004;xUnit2013;CS1998</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(NetCoreTests_MicrosoftNETTestSdkPackageVersion)" />
+    <PackageReference Include="Moq" Version="$(NetCoreTests_MoqPackageVersion)" />
+    <PackageReference Include="xunit" Version="$(XunitPackageVersion)" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="$(NetCoreTests_XunitRunnerVisualstudioPackageVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Microsoft.AspNet.SignalR.Core\Microsoft.AspNet.SignalR.Core.csproj" />
+    <ProjectReference Include="..\..\src\Microsoft.AspNet.SignalR.StackExchangeRedis\Microsoft.AspNet.SignalR.StackExchangeRedis.csproj" />
+    <!-- Aliased: the client and the core both compile a few shared public types -->
+    <ProjectReference Include="..\..\src\Microsoft.AspNet.SignalR.Client\Microsoft.AspNet.SignalR.Client.csproj" Aliases="SignalRClient" />
+  </ItemGroup>
+
+  <!-- Unit tests shared with the .NET Framework test project -->
+  <ItemGroup>
+    <Compile Include="..\Microsoft.AspNet.SignalR.StackExchangeRedis.Tests\RedisMessageBusFacts.cs" LinkBase="UnitTests" />
+    <Compile Include="..\Microsoft.AspNet.SignalR.StackExchangeRedis.Tests\TimeoutTaskExtensions.cs" LinkBase="UnitTests" />
+  </ItemGroup>
+</Project>
