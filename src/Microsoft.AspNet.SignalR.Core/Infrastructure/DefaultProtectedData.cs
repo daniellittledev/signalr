@@ -11,8 +11,22 @@ namespace Microsoft.AspNet.SignalR.Infrastructure
     {
         private static readonly UTF8Encoding _encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
+#if NETCOREAPP
+        // DPAPI only exists on Windows. Elsewhere fall back to an in-memory ASP.NET Core data protection key ring,
+        // which (like DPAPI's CurrentUser scope) is private to this process. Hosts normally register the
+        // application's IDataProtectionProvider instead, see SignalRApplicationBuilderExtensions.
+        private static readonly Lazy<IProtectedData> _nonWindowsFallback = new Lazy<IProtectedData>(
+            () => new DataProtectionProviderProtectedData(new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider()));
+#endif
+
         public string Protect(string data, string purpose)
         {
+#if NETCOREAPP
+            if (!OperatingSystem.IsWindows())
+            {
+                return _nonWindowsFallback.Value.Protect(data, purpose);
+            }
+#endif
             byte[] purposeBytes = _encoding.GetBytes(purpose);
 
             byte[] unprotectedBytes = _encoding.GetBytes(data);
@@ -24,6 +38,12 @@ namespace Microsoft.AspNet.SignalR.Infrastructure
 
         public string Unprotect(string protectedValue, string purpose)
         {
+#if NETCOREAPP
+            if (!OperatingSystem.IsWindows())
+            {
+                return _nonWindowsFallback.Value.Unprotect(protectedValue, purpose);
+            }
+#endif
             byte[] purposeBytes = _encoding.GetBytes(purpose);
 
             byte[] protectedBytes = Convert.FromBase64String(protectedValue);

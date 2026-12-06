@@ -82,10 +82,15 @@ namespace Microsoft.AspNet.SignalR.Tests
                     Assert.Equal(_testUICulture, uiCultureTcs.Task.Result);
                 }
 
-                // Verify that threads in the ThreadPool keep the default culture
+                // Verify that threads in the ThreadPool keep the default culture. Flow is suppressed because
+                // .NET Core (and .NET Framework 4.6+ for CultureInfo.CurrentCulture) flows the culture with the
+                // ExecutionContext; this checks that no pool thread was left with the preserved culture.
                 initialize();
 
-                Task.Delay(100).ContinueWith(_ => saveCulture());
+                using (ExecutionContext.SuppressFlow())
+                {
+                    Task.Delay(100).ContinueWith(_ => saveCulture());
+                }
 
                 Assert.Equal(_defaultCulture, cultureTcs.Task.Result);
                 Assert.Equal(_defaultUICulture, uiCultureTcs.Task.Result);

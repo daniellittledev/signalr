@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>ASP.NET SignalR on .NET 10</title>
+</head>
+<body>
+    <h1>Chat</h1>
+    <p>Transport: <span id="transport">connecting...</span></p>
+    <input type="text" id="message" />
+    <input type="button" id="sendmessage" value="Send" />
+    <ul id="discussion"></ul>
+
+    <script src="/Scripts/signalr/Scripts/jquery-1.12.4.js"></script>
+    <!-- The jQuery client parts, in the order build.ps1 combines them into jquery.signalR-2.x.js -->
+    <script src="/Scripts/signalr/jquery.signalR.core.js"></script>
+    <script src="/Scripts/signalr/jquery.signalR.transports.common.js"></script>
+    <script src="/Scripts/signalr/jquery.signalR.transports.webSockets.js"></script>
+    <script src="/Scripts/signalr/jquery.signalR.transports.serverSentEvents.js"></script>
+    <script src="/Scripts/signalr/jquery.signalR.transports.foreverFrame.js"></script>
+    <script src="/Scripts/signalr/jquery.signalR.transports.longPolling.js"></script>
+    <script src="/Scripts/signalr/jquery.signalR.hubs.js"></script>
+    <script src="/Scripts/signalr/jquery.signalR.version.js"></script>
+    <script src="/signalr/hubs"></script>
+    <script>
+        $(function () {
+            var chat = $.connection.chatHub;
+            var name = "user-" + Math.floor(Math.random() * 1000);
+
+            chat.client.addNewMessageToPage = function (from, message) {
+                $("#discussion").append($("<li>").text(from + ": " + message));
+            };
+
+            $.connection.hub.start().done(function () {
+                $("#transport").text($.connection.hub.transport.name);
+                $("#sendmessage").click(function () {
+                    chat.server.send(name, $("#message").val());
+                    $("#message").val("").focus();
+                });
+            });
+        });
+    </script>
+</body>
+</html>

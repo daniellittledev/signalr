@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>ASP.NET SignalR jQuery client against the .NET 10 server</title>
+</head>
+<body>
+    <!-- The unmodified jQuery client, in the order build.ps1 concatenates it into jquery.signalR.js -->
+    <script src="/client/Scripts/jquery-1.12.4.js"></script>
+    <script src="/client/jquery.signalR.core.js"></script>
+    <script src="/client/jquery.signalR.transports.common.js"></script>
+    <script src="/client/jquery.signalR.transports.webSockets.js"></script>
+    <script src="/client/jquery.signalR.transports.serverSentEvents.js"></script>
+    <script src="/client/jquery.signalR.transports.foreverFrame.js"></script>
+    <script src="/client/jquery.signalR.transports.longPolling.js"></script>
+    <script src="/client/jquery.signalR.hubs.js"></script>
+    <script src="/client/jquery.signalR.version.js"></script>
+    <!-- Generated hub proxies served by the .NET 10 server -->
+    <script src="/signalr/hubs"></script>
+    <script src="/browser/jquery-client-scenario.js"></script>
+</body>
+</html>

@@ -6,6 +6,8 @@
     <jQueryPackageVersion>1.12.4</jQueryPackageVersion>
     <MicroBuildCorePackageVersion>0.2.0</MicroBuildCorePackageVersion>
     <RoslynToolsSignToolPackageVersion>1.0.0-beta2-63206-01</RoslynToolsSignToolPackageVersion>
+    <MicrosoftAspNetCoreOwinPackageVersion>10.0.0</MicrosoftAspNetCoreOwinPackageVersion>
+    <MicrosoftExtensionsDependencyModelPackageVersion>10.0.0</MicrosoftExtensionsDependencyModelPackageVersion>
     <MicrosoftAzureSignalRAspNetPackageVersion>1.0.0-preview1-10233</MicrosoftAzureSignalRAspNetPackageVersion>
     <MicrosoftNETTestSdkPackageVersion>15.8.0</MicrosoftNETTestSdkPackageVersion>
     <MicrosoftOwinCorsPackageVersion>4.2.2</MicrosoftOwinCorsPackageVersion>
@@ -25,7 +27,9 @@
     <OwinPackageVersion>1.0</OwinPackageVersion>
     <StackExchangeRedisPackageVersion>2.0.513</StackExchangeRedisPackageVersion>
     <StackExchangeRedisStrongNamePackageVersion>1.1.608</StackExchangeRedisStrongNamePackageVersion>
+    <SystemDiagnosticsPerformanceCounterPackageVersion>10.0.0</SystemDiagnosticsPerformanceCounterPackageVersion>
     <SystemRuntimeInteropServicesRuntimeInformationPackageVersion>4.0.0</SystemRuntimeInteropServicesRuntimeInformationPackageVersion>
+    <SystemSecurityCryptographyProtectedDataPackageVersion>10.0.0</SystemSecurityCryptographyProtectedDataPackageVersion>
     <SystemThreadingChannelsPackageVersion>4.5.0</SystemThreadingChannelsPackageVersion>
     <WindowsAzureServiceBusPackageVersion>2.1.0</WindowsAzureServiceBusPackageVersion>
     <XunitAbstractionsPackageVersion>2.0.2</XunitAbstractionsPackageVersion>
@@ -34,6 +38,12 @@
     <XunitExtensibilityExecutionPackageVersion>2.4.0</XunitExtensibilityExecutionPackageVersion>
     <XunitPackageVersion>2.4.0</XunitPackageVersion>
     <XunitRunnerVisualstudioPackageVersion>2.4.0</XunitRunnerVisualstudioPackageVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Package Versions: .NET 10 tests">
+    <NetCoreTests_MicrosoftNETTestSdkPackageVersion>17.14.1</NetCoreTests_MicrosoftNETTestSdkPackageVersion>
+    <NetCoreTests_MoqPackageVersion>4.20.72</NetCoreTests_MoqPackageVersion>
+    <NetCoreTests_XunitRunnerVisualstudioPackageVersion>2.4.5</NetCoreTests_XunitRunnerVisualstudioPackageVersion>
   </PropertyGroup>
 
   <PropertyGroup Label="Package Versions: Pinned">

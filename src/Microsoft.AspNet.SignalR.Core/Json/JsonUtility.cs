@@ -7,7 +7,11 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+#if NETCOREAPP
+using Microsoft.AspNet.SignalR.Owin.Compat;
+#else
 using Microsoft.Owin;
+#endif
 using Newtonsoft.Json;
 
 namespace Microsoft.AspNet.SignalR.Json

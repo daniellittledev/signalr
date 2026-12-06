@@ -15,6 +15,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Internal.AspNetCore.Sdk" PrivateAssets="All" Version="$(InternalAspNetCoreSdkPackageVersion)" />
+    <!-- KoreBuild tooling only applies to the legacy .NET Framework build. -->
+    <PackageReference Include="Internal.AspNetCore.Sdk" PrivateAssets="All" Version="$(InternalAspNetCoreSdkPackageVersion)" Condition="'$(TargetFramework)' != 'net10.0' And '$(DisableInternalAspNetCoreSdk)' != 'true'" />
   </ItemGroup>
 </Project>

@@ -15,7 +15,6 @@ using Xunit;
 using Microsoft.AspNet.SignalR.Tests.Utilities;
 using System.Threading;
 using Microsoft.AspNet.SignalR.Tests.Common;
-using Microsoft.Owin;
 using System.Threading.Tasks;
 
 namespace Microsoft.AspNet.SignalR.Tests

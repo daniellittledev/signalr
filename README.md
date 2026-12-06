@@ -27,6 +27,37 @@ See the [documentation](https://docs.microsoft.com/aspnet/signalr/overview/getti
 
 See the [contribution  guidelines](https://github.com/SignalR/SignalR/blob/main/CONTRIBUTING.md)
 
+## Running on .NET 10
+
+`Microsoft.AspNet.SignalR.Core` targets both `net45` (Katana/OWIN, unchanged) and `net10.0` (ASP.NET Core). The wire protocol, transports and JSON serialization are shared between the two, so the existing jQuery client (`jquery.signalR.js`, `/signalr/hubs`) and the .NET client keep working unchanged against a .NET 10 server.
+
+On .NET 10, replace `app.MapSignalR()` from `Owin` with the ASP.NET Core version. It has the same overloads (`MapSignalR`, `MapSignalR<TConnection>`, `RunSignalR`, ...):
+
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+app.MapSignalR(); // hubs at /signalr, just like before
+app.MapSignalR<MyConnection>("/echo");
+
+app.Run();
+```
+
+Things to know:
+
+* Hubs, `PersistentConnection`, `GlobalHost`, `HubConfiguration` and `IHubContext` all work as before.
+* WebSockets are enabled for you by `MapSignalR`.
+* Connection tokens are protected with ASP.NET Core Data Protection (`IDataProtectionProvider` from DI). Behind a load balancer, set up a shared key ring (`builder.Services.AddDataProtection().PersistKeysTo...`) as you would for cookies.
+* For cross-domain clients, use ASP.NET Core CORS (`app.UseCors(...)`) before `MapSignalR`.
+* The underlying `HttpContext` is available from a hub with `Context.Request.GetHttpContext()`.
+* Still .NET Framework only: the scale-out backplanes (Redis, StackExchange.Redis, SQL Server, Service Bus), SystemWeb, SelfHost and the Utils/Crank/Stress tools.
+
+See `samples/Microsoft.AspNet.SignalR.AspNetCore.Samples` for a small chat app, and `test/Microsoft.AspNet.SignalR.AspNetCore.Tests` for the .NET 10 tests (including end-to-end wire protocol tests against Kestrel, the .NET client and the jQuery client):
+
+```
+dotnet test test/Microsoft.AspNet.SignalR.AspNetCore.Tests -p:DisableInternalAspNetCoreSdk=true
+```
+
 ## Building the source
 
 ```

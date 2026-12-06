@@ -4,7 +4,11 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.AspNet.SignalR.Owin;
+#if NETCOREAPP
+using Microsoft.AspNet.SignalR.Owin.Compat;
+#else
 using Microsoft.Owin;
+#endif
 
 namespace Microsoft.AspNet.SignalR.Hosting
 {

@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Runs the SignalR server on .NET 10 / ASP.NET Core:
+      * the existing host-agnostic unit tests from Microsoft.AspNet.SignalR.Tests (compiled from the same files), and
+      * end-to-end tests against a real Kestrel server that check the wire protocol with the unchanged
+        .NET client and jQuery client.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Same name as the .NET Framework unit tests so the core's InternalsVisibleTo applies -->
+    <AssemblyName>Microsoft.AspNet.SignalR.Tests</AssemblyName>
+    <RootNamespace>Microsoft.AspNet.SignalR.Tests</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+    <!--
+      Several legacy unit tests block thread pool threads while waiting with short timeouts. Under xunit's parallel
+      execution on machines with few cores that starves the pool (e.g. ForeverTransportFacts.AvoidDeadlock... 2s wait).
+    -->
+    <ThreadPoolMinThreads>64</ThreadPoolMinThreads>
+    <!-- Linked .NET Framework era test code: don't hold it to the modern analyzers -->
+    <NoWarn>$(NoWarn);xUnit1013;xUnit1019;xUnit1026;xUnit2000;xUnit2002;xUnit2003;xUnit2004;xUnit2009;xUnit2013;xUnit2014;xUnit2015;xUnit2017;CS0618;CS1998;SYSLIB0014</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(NetCoreTests_MicrosoftNETTestSdkPackageVersion)" />
+    <PackageReference Include="Moq" Version="$(NetCoreTests_MoqPackageVersion)" />
+    <PackageReference Include="xunit" Version="$(XunitPackageVersion)" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="$(NetCoreTests_XunitRunnerVisualstudioPackageVersion)" />
+    <PackageReference Include="Newtonsoft.Json" Version="$(NewtonsoftJsonPackageVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Microsoft.AspNet.SignalR.Core\Microsoft.AspNet.SignalR.Core.csproj" />
+    <!-- Aliased: the client and the core both compile a few shared public types (e.g. WebSocketHandler) -->
+    <ProjectReference Include="..\..\src\Microsoft.AspNet.SignalR.Client\Microsoft.AspNet.SignalR.Client.csproj" Aliases="SignalRClient" />
+  </ItemGroup>
+
+  <!-- Host agnostic unit tests shared with the .NET Framework test project -->
+  <ItemGroup>
+    <Compile Include="..\Microsoft.AspNet.SignalR.Tests\**\*.cs" Exclude="..\Microsoft.AspNet.SignalR.Tests\obj\**;..\Microsoft.AspNet.SignalR.Tests\bin\**" LinkBase="UnitTests" />
+    <!-- Azure Service Bus scale-out is .NET Framework only -->
+    <Compile Remove="..\Microsoft.AspNet.SignalR.Tests\Server\ServiceBusConfigurationFacts.cs" />
+
+    <!-- The host agnostic helpers they use -->
+    <Compile Include="..\Microsoft.AspNet.SignalR.Tests.Common\Infrastructure\AsyncManualResetEvent.cs" LinkBase="Common" />
+    <Compile Include="..\Microsoft.AspNet.SignalR.Tests.Common\Infrastructure\CountDownRange.cs" LinkBase="Common" />
+    <Compile Include="..\Microsoft.AspNet.SignalR.Tests.Common\Infrastructure\EmptyProtectedData.cs" LinkBase="Common" />
+    <Compile Include="..\Microsoft.AspNet.SignalR.Tests.Common\Infrastructure\NameValueCollectionWrapper.cs" LinkBase="Common" />
+    <Compile Include="..\Microsoft.AspNet.SignalR.Tests.Common\Infrastructure\OrderedCountDownRange.cs" LinkBase="Common" />
+    <Compile Include="..\Microsoft.AspNet.SignalR.Tests.Common\Infrastructure\TaskExtensions.cs" LinkBase="Common" />
+    <Compile Include="..\Microsoft.AspNet.SignalR.Tests.Common\Infrastructure\TestUtilities.cs" LinkBase="Common" />
+    <Compile Include="..\Microsoft.AspNet.SignalR.Tests.Common\TestRequest.cs" LinkBase="Common" />
+    <Compile Include="..\Microsoft.AspNet.SignalR.Tests.Common\TestResponse.cs" LinkBase="Common" />
+    <Compile Include="..\Microsoft.AspNet.SignalR.Tests.Common\TestTraceManager.cs" LinkBase="Common" />
+    <Compile Include="..\Microsoft.AspNet.SignalR.Tests.Common\TestTransport.cs" LinkBase="Common" />
+    <Compile Include="..\Microsoft.AspNet.SignalR.Tests.Common\TestTransportManager.cs" LinkBase="Common" />
+  </ItemGroup>
+</Project>

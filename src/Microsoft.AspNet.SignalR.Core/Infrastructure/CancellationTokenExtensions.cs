@@ -48,7 +48,10 @@ namespace Microsoft.AspNet.SignalR.Infrastructure
             };
 
             // PORT: The code is defensive enough that we could just remove the #ifs here.
-#if NETSTANDARD1_3 || NETSTANDARD2_0
+#if NETCOREAPP
+            // .NET Core exposes registration without ExecutionContext capture publicly.
+            return (ref CancellationToken token, Action<object> callback, object state) => token.UnsafeRegister(callback, state);
+#elif NETSTANDARD1_3 || NETSTANDARD2_0
             return fallback;
 #elif NET40 || NET45
             MethodInfo methodInfo = null;

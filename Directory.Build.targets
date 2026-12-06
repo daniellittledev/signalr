@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    .NET 10 builds. This lives in a .targets file so that TargetFramework is known for single-targeting projects too.
+
+    The legacy FxCop ruleset predates the Roslyn analyzers that ship with the .NET SDK, so it is not applied here.
+    Formatter-based serialization constructors are kept for binary compatibility (SYSLIB0051), and the Windows-only
+    APIs (performance counters, DPAPI) are guarded at runtime (CA1416).
+  -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <CodeAnalysisRuleSet></CodeAnalysisRuleSet>
+    <NoWarn>$(NoWarn);SYSLIB0051;CA1416</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
 using System;
+using System.Runtime.CompilerServices;
 using Microsoft.AspNet.SignalR.Hubs;
 using Xunit;
 
@@ -26,13 +27,11 @@ namespace Microsoft.AspNet.SignalR.Tests
             var resolver = new DefaultDependencyResolver();
             resolver.Register(typeof(MyUntrackedDisposable), () => new MyUntrackedDisposable());
 
-            var untrackedDisposable = resolver.Resolve<MyUntrackedDisposable>();
-            var untrackedDisposableWeakRef = new WeakReference<MyUntrackedDisposable>(untrackedDisposable);
-            
-            untrackedDisposable = null;
+            var untrackedDisposableWeakRef = ResolveWeakly<MyUntrackedDisposable>(resolver, dispose: false);
+
             GC.Collect();
             GC.WaitForPendingFinalizers();
-            Assert.False(untrackedDisposableWeakRef.TryGetTarget(out untrackedDisposable));
+            Assert.False(untrackedDisposableWeakRef.TryGetTarget(out _));
         }
 
         /// <summary>
@@ -44,15 +43,27 @@ namespace Microsoft.AspNet.SignalR.Tests
             var resolver = new DefaultDependencyResolver();
             resolver.Register(typeof(DontLeakMeHub), () => new DontLeakMeHub());
 
-            var hub = resolver.Resolve<DontLeakMeHub>();
-            Assert.NotNull(hub);
+            var hubWeakRef = ResolveWeakly<DontLeakMeHub>(resolver, dispose: true);
 
-            var hubWeakRef = new WeakReference<DontLeakMeHub>(hub);
-            hub.Dispose();
-            hub = null;
             GC.Collect();
             GC.WaitForPendingFinalizers();
-            Assert.False(hubWeakRef.TryGetTarget(out hub));
+            Assert.False(hubWeakRef.TryGetTarget(out _));
+        }
+
+        // Resolves in a separate, non-inlined frame so no local keeps the instance alive. The .NET Core JIT
+        // extends the lifetime of locals to the end of the method in unoptimized builds.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static WeakReference<T> ResolveWeakly<T>(IDependencyResolver resolver, bool dispose) where T : class, IDisposable
+        {
+            var instance = resolver.Resolve<T>();
+            Assert.NotNull(instance);
+
+            if (dispose)
+            {
+                instance.Dispose();
+            }
+
+            return new WeakReference<T>(instance);
         }
 
         private class MyDisposable : IDisposable

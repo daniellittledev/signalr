@@ -3,7 +3,11 @@
 
 using System;
 using System.Text;
+#if NETCOREAPP
+using Microsoft.AspNetCore.DataProtection;
+#else
 using Microsoft.Owin.Security.DataProtection;
+#endif
 
 namespace Microsoft.AspNet.SignalR.Infrastructure
 {
@@ -25,8 +29,8 @@ namespace Microsoft.AspNet.SignalR.Infrastructure
             }
 
             _provider = provider;
-            _connectionTokenProtector = provider.Create(Purposes.ConnectionToken);
-            _groupsProtector = provider.Create(Purposes.Groups);
+            _connectionTokenProtector = CreateProtector(provider, Purposes.ConnectionToken);
+            _groupsProtector = CreateProtector(provider, Purposes.Groups);
         }
 
         public string Protect(string data, string purpose)
@@ -61,7 +65,16 @@ namespace Microsoft.AspNet.SignalR.Infrastructure
                     return _groupsProtector;
             }
 
-            return _provider.Create(purpose);
+            return CreateProtector(_provider, purpose);
+        }
+
+        private static IDataProtector CreateProtector(IDataProtectionProvider provider, string purpose)
+        {
+#if NETCOREAPP
+            return provider.CreateProtector(purpose);
+#else
+            return provider.Create(purpose);
+#endif
         }
     }
 }

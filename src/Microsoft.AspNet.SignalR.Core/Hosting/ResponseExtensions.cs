@@ -6,7 +6,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
+#if NETCOREAPP
+using Microsoft.AspNet.SignalR.Owin.Compat;
+#else
 using Microsoft.Owin;
+#endif
 
 namespace Microsoft.AspNet.SignalR.Hosting
 {
